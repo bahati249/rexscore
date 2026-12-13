@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REXScore - SRL (matchs simulés)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="#">⚽ REX<span>Score</span></a>
+    <nav>
+      <a class="active" href="#direct">Direct</a>
+      <a href="#matchs">Matchs</a>
+      <a href="#classements">Classements</a>
+      <a href="index.html">⚽ Football</a>
+      <a href="basket.html">🏀 Basket</a>
+      <a href="srl.html"> ⚽ srl</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">MATCHS SIMULÉS PAR ORDINATEUR</p>
+        <h1>Championnat SRL<br><span>matchs virtuels.</span></h1>
+        <p class="subtitle">Aucun joueur réel ne dispute ces rencontres.</p>
+      </div>
+      <div class="ball" aria-hidden="true">⚽</div>
+    </section>
+
+    <aside class="sponsor">
+      <small>PUBLICITÉ</small>
+      <p id="sponsor-text"></p>
+      <a id="sponsor-link" target="_blank" rel="noopener sponsored" hidden></a>
+    </aside>
+
+    <section class="toolbar" id="matchs">
+      <div class="tabs">
+        <button type="button" class="filter active" data-filter="all">Tous</button>
+        <button type="button" class="filter" data-filter="live">En direct</button>
+        <button type="button" class="filter" data-filter="finished">Terminés</button>
+        <button type="button" class="filter" data-filter="upcoming">À venir</button>
+      </div>
+      <input id="search" type="search" placeholder="Rechercher une équipe..." aria-label="Rechercher une équipe">
+    </section>
+
+    <section id="direct">
+      <div class="section-heading">
+        <h2>Rencontres</h2>
+        <span class="demo-label">Matchs simulés • exemples</span>
+      </div>
+      <div id="match-list" class="match-list"></div>
+    </section>
+
+    <section class="standings" id="classements">
+      <div class="section-heading"><h2>Classement exemple</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Équipe</th><th>MJ</th><th>Pts</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Léopards SRL</td><td>3</td><td>7</td></tr>
+            <tr><td>2</td><td>Lions SRL</td><td>3</td><td>5</td></tr>
+            <tr><td>3</td><td>Aigles SRL</td><td>3</td><td>4</td></tr>
+            <tr><td>4</td><td>Requins SRL</td><td>3</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2026 REXScore — Les matchs SRL sont simulés.</footer>
+  <script>
+// MODIFIEZ VOTRE SPONSOR ICI
+const sponsor = {
+  texte: "Votre entreprise ici : sponsorisez REXScore",
+  bouton: "Nous contacter sur WhatsApp",
+  lien: "https://wa.me/243854184399"
+};
+document.getElementById("sponsor-text").textContent = sponsor.texte;
+if (sponsor.lien) {
+  const a = document.getElementById("sponsor-link");
+  a.href = sponsor.lien;
+  a.textContent = sponsor.bouton;
+  a.hidden = false;
+}
+
+// Matchs SRL à saisir vous-même (exemples inventés)
+let matches = [
+  { league: "SRL • Championnat virtuel", home: "Lions SRL", away: "Aigles SRL", score: "2 - 2", status: "live", time: "70e min" },
+  { league: "SRL • Championnat virtuel", home: "Léopards SRL", away: "Requins SRL", score: "1 - 0", status: "finished", time: "Terminé" },
+  { league: "SRL • Championnat virtuel", home: "Aigles SRL", away: "Léopards SRL", score: "—", status: "upcoming", time: "Demain • 15:00" }
+];
+
+const statusLabels = { live: "● EN DIRECT", finished: "TERMINÉ", upcoming: "À VENIR" };
+
+let currentFilter = "all";
+const list = document.getElementById("match-list");
+const search = document.getElementById("search");
+
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function renderMatches() {
+  const query = search.value.trim().toLowerCase();
+  const filtered = matches.filter(match => {
+    const matchesFilter = currentFilter === "all" || match.status === currentFilter;
+    const matchesSearch = (match.home + " " + match.away + " " + match.league).toLowerCase().includes(query);
+    return matchesFilter && matchesSearch;
+  });
+
+  list.textContent = "";
+  if (filtered.length === 0) {
+    list.appendChild(createElement("p", "empty", "Aucun match trouvé."));
+    return;
+  }
+
+  filtered.forEach(match => {
+    const card = createElement("article", "match-card");
+
+    const teams = createElement("div", "teams");
+    teams.append(
+      createElement("div", "team", match.home),
+      createElement("div", "score", match.score),
+      createElement("div", "team", match.away)
+    );
+
+    const meta = createElement("div", "match-meta");
+    meta.append(
+      createElement("span", match.status, statusLabels[match.status]),
+      createElement("span", "", match.time)
+    );
+
+    card.append(createElement("div", "league", match.league), teams, meta);
+    list.appendChild(card);
+  });
+}
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelector(".filter.active").classList.remove("active");
+    button.classList.add("active");
+    currentFilter = button.dataset.filter;
+    renderMatches();
+  });
+});
+
+search.addEventListener("input", renderMatches);
+renderMatches();
+  </script>
+</body>
+</html>
